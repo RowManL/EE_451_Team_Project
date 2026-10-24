@@ -13,8 +13,6 @@
 | T11–T14: communication-aware placement | **Next** | Profiling traces, cost model, greedy list moves, frozen ownership maps. |
 | T15–T18: final evaluation and report | Pending | Repeated runs, independent recall checks, CARC multi-node benchmarks, analysis and reproducibility package. |
 
-**Status qualification:** Reported PASS results and timings come from local pilot runs. The final multi-node USC CARC experiments, repeated timing analysis, and communication-aware placement comparisons are not yet complete.
-
 ## Datasets
 
 | Dataset | Database size | Source format | Planned shards | Pilot nprobe |
