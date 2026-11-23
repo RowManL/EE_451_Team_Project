@@ -74,3 +74,8 @@ data/*
 *.tar.bz2
 *.tar.xz
 *.zip
+
+# Local vector files and preparation. Only used for local testing and development
+**preparation.json
+**.fvecs
+**.ivecs
