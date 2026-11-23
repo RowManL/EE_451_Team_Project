@@ -385,7 +385,7 @@ int main(int argc,char** argv) {
             for (int worker=1; worker<size; ++worker) {
                 if (assigned[worker].lists.empty()) continue;
                 parts.push_back(receive_candidates(worker,c.k));
-                if (timing) {
+                if (timing.is_open()) {
                     MPI_Recv(&worker_scan_seconds[worker], 1, MPI_DOUBLE, worker,
                              TAG_SCAN_TIME, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
                 }
@@ -402,7 +402,7 @@ int main(int argc,char** argv) {
                <<','<<(received-scanned)<<','<<(done-received)<<','<<fanout<<','<<remote
                <<','<<ids_field(merged,false)<<','<<ids_field(merged,true)<<'\n';
             records.push_back(row.str());
-            if (timing) {
+            if (timing.is_open()) {
                 for (int worker=0; worker<size; ++worker) {
                     uint64_t vectors=0;
                     for (Id list : assigned[worker].lists)
@@ -422,7 +422,7 @@ int main(int argc,char** argv) {
         }
         for (const auto& row : records) out<<row;
         out.close();
-        if (timing) { timing.close(); if (!timing) throw std::runtime_error("timing CSV write failed"); }
+        if (timing.is_open()) { timing.close(); if (!timing) throw std::runtime_error("timing CSV write failed"); }
         int stop[3]={-1,0,0};
         for (int worker=1; worker<size; ++worker)
             MPI_Send(stop,3,MPI_INT,worker,TAG_REQUEST,MPI_COMM_WORLD);
