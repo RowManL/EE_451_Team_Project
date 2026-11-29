@@ -122,7 +122,7 @@ def validate_groundtruth(path, expected_queries, database_size, min_neighbors=10
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--millions", type=int, choices=(10, 100), required=True)
+    p.add_argument("--millions", type=int, choices=(10, 100, 200, 500), required=True)
     p.add_argument("--output-root", type=Path, default=Path("data"))
     p.add_argument(
         "--base", type=Path, help="Existing base .u8bin file (full 1B or subset)"
@@ -131,6 +131,9 @@ def main():
         "--download-base",
         action="store_true",
         help="Download only requested prefix via HTTP Range",
+    )
+    p.add_argument(
+        "--skip-groundtruth", action="store_true", help="Skip downloading ground-truth"
     )
     p.add_argument("--seed", type=int, default=451)
     p.add_argument("--profile-fraction", type=float, default=0.2)
@@ -148,7 +151,10 @@ def main():
     query = out / "query.public.10K.u8bin"
     gt = out / "groundtruth.public.10K.ibin"
     fetch(BASE + "bigann/query.public.10K.u8bin", query)
-    fetch(BASE + f"GT_{a.millions}M/bigann-{a.millions}M", gt)
+    if not a.skip_groundtruth:
+        fetch(BASE + f"GT_{a.millions}M/bigann-{a.millions}M", gt)
+    else:
+        print("Skipping ground-truth download")
     base = a.base or out / f"base.{a.millions}M.u8bin"
     if a.download_base:
         if a.base:
@@ -162,7 +168,11 @@ def main():
         raise ValueError("Invalid base u8bin header/size")
     if (qcount, qdim) != (NQ, DIM) or query.stat().st_size != 8 + NQ * DIM:
         raise ValueError("Invalid query u8bin header/size")
-    gcount, gk = validate_groundtruth(gt, NQ, n)
+    if a.skip_groundtruth:
+        gcount, gk = None, None
+        print("Skipping ground-truth validation")
+    else:
+        gcount, gk = validate_groundtruth(gt, NQ, n)
     rng = np.random.default_rng(np.random.PCG64(a.seed))
     ids = rng.permutation(NQ)
     nprof = int(NQ * a.profile_fraction)
@@ -187,7 +197,10 @@ def main():
         "base_path": str(base.resolve()),
         "query_path": str(query.resolve()),
         "groundtruth_path": str(gt.resolve()),
-        "files": {"query": sha256(query), "groundtruth": sha256(gt)},
+        "files": {
+            "query": sha256(query),
+            "groundtruth": None if a.skip_groundtruth else sha256(gt),
+        },
         "query_splits": splits,
         "id_definition": "original zero-based row IDs",
     }
