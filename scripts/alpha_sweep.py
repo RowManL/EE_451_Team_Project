@@ -17,7 +17,7 @@ def cost(args, ownership, out_json):
     return json.loads(Path(out_json).read_text())
 
 def main():
-    p = argparse.ArgumentParser(description = __doc__, 
+    p = argparse.ArgumentParser(description = __doc__,
                                 formatter_class = argparse.RawDescriptionHelpFormatter)
     p.add_argument("--profiling-traces", required = True)
     p.add_argument("--validation-traces", required = True)
@@ -52,14 +52,14 @@ def main():
         rows.append({"policy": "communication_aware", "alpha": alpha, "ownership": own, **res})
 
     keys = ["avg_remote_requests", "avg_fanout", "avg_critical_scanned_vectors",
-            "cumulative_scan_imbalance", "storage_imbalance_ration"]
+            "cumulative_scan_imbalance", "storage_imbalance_ratio"]
     b = rows[0]
     for r in rows:
         for k in keys:
             r[f"{k}_vs_base_pct"] = 100 * (r[k] / b[k] - 1) if b[k] else ""
-        r["objective_5050"] = 0.5 * r["avg_remote_requests"] / b["avg_remote_requests"] \ 
+        r["objective_5050"] = 0.5 * r["avg_remote_requests"] / b["avg_remote_requests"] \
             + 0.5 * r["avg_critical_scanned_vectors"] / b["avg_critical_scanned_vectors"]
-        
+
     out = a.outdir / "alpha_sweep_validation.csv"
     cols = ["policy", "alpha", "ownership"] + keys + [f"{k}_vs_base_pct" for k in keys] + ["objective_5050"]
     with out.open("w", newline = "") as f:

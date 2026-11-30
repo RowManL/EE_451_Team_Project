@@ -55,7 +55,7 @@ def cmd_stats(a):
         mean = sum(b) / w
         print(f"{p}\n workers={w} storage_imbalance(max/mean)={max(b)/mean:.4f} "
             f"vectors/worker={v} lists/worker={n}")
-    path = list(maps)
+    paths = list(maps)
     for i in range(len(paths)):
         for j in range(i + 1, len(paths)):
             A, B = maps[paths[i]], maps[paths[j]]
