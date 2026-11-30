@@ -1,3 +1,29 @@
+#!/usr/bin/env python3
+"""Alpha sweep for communication-aware placement (selection on VALIDATION).
+
+For each alpha:
+  1. optimize_placement.py on PROFILING traces -> ownership_ca_a<alpha>.csv
+  2. placement_cost.py on VALIDATION traces    -> predicted cost of that map
+The size-balanced baseline is scored the same way. Output: one csv row per
+policy plus the % change vs baseline, and the recommended alpha.
+
+Selection rule (--select): the alpha with the lowest validation
+  'critical'  : avg_critical_scanned_vectors (slowest-worker work), or
+  'remote'    : avg_remote_requests, or
+  'objective' : alpha-independent 50/50 normalized mix of the two.
+Ties / tiny differences: prefer the smaller alpha (closer to load balance).
+Evaluation-split queries are never touched here.
+
+Example:
+  python scripts/alpha_sweep.py \
+    --profiling-traces artifacts/bigann10m/traces_profiling_np128.csv \
+    --validation-traces artifacts/bigann10m/traces_validation_np128.csv \
+    --metadata artifacts/bigann10m/list_metadata.csv \
+    --baseline artifacts/bigann10m/ownership_3.csv --workers 3 \
+    --alphas 0.1 0.3 0.5 0.7 0.9 --outdir artifacts/bigann10m/alpha_sweep
+"""
+
+
 import argparse, csv, json, subprocess, sys
 from pathlib import Path
 
