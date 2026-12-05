@@ -1,0 +1,12 @@
+job=15249252 scale=100M workers=4 threads=4 alpha=0.3 split=evaluation
+count=2000 reps=5 nprobes=64 128 256 512 nodelist=a02-[11-12,16],a03-18 date=2026-12-01T19:05:06-08:00
+
+Currently Loaded Modules:
+  1) gcc/13.3.0   2) openmpi/5.0.5   3) openblas/0.3.28   4) python/3.13.2
+
+ 
+
+a02-11.hpc.usc.edu: AMD EPYC 7513 32-Core Processor | cores=64
+a02-12.hpc.usc.edu: AMD EPYC 7513 32-Core Processor | cores=64
+a02-16.hpc.usc.edu: AMD EPYC 7513 32-Core Processor | cores=64
+a03-18.hpc.usc.edu: AMD EPYC 7513 32-Core Processor | cores=64

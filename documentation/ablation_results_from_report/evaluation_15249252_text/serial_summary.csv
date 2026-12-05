@@ -1,0 +1,5 @@
+run_id,mode,placement,split,manifest,index,nprobe,k,threads,ranks,nodes,batch_size,count,elapsed_seconds,qps,mean_latency_ms,scan_seconds,recall_at_10,recall_at_20,recall_at_50,recall_at_100,mean_fanout,speedup,efficiency
+serial_np128,serial,none,evaluation,data/bigann100m/preparation.json,artifacts/bigann100m/global_ivfpq.faiss,128,100,1,1,1,1,2000,17.886633,111.81534277580359,8.8576882855,17.251118234,0.47895,0.50455,0.53437,0.554935,1,1.0,1.0
+serial_np256,serial,none,evaluation,data/bigann100m/preparation.json,artifacts/bigann100m/global_ivfpq.faiss,256,100,1,1,1,1,2000,36.541762,54.73189825931218,18.1355601025,35.671068308,0.47915,0.505325,0.5355,0.556395,1,1.0,1.0
+serial_np512,serial,none,evaluation,data/bigann100m/preparation.json,artifacts/bigann100m/global_ivfpq.faiss,512,100,1,1,1,1,2000,65.683032,30.449264278786643,32.6213743335,64.474530846,0.47935,0.50555,0.53574,0.55667,1,1.0,1.0
+serial_np64,serial,none,evaluation,data/bigann100m/preparation.json,artifacts/bigann100m/global_ivfpq.faiss,64,100,1,1,1,1,2000,9.501182,210.5001251423244,4.688822795,8.970485744,0.4774,0.50175,0.5307000000000001,0.55045,1,1.0,1.0
