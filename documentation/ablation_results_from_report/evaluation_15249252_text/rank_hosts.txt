@@ -1,0 +1,4 @@
+a02-11.hpc.usc.edu
+a02-12.hpc.usc.edu
+a02-16.hpc.usc.edu
+a03-18.hpc.usc.edu
