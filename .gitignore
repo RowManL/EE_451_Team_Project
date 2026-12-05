@@ -75,5 +75,7 @@ data/*
 *.tar.xz
 *.zip
 
-results/*
-run.sh
+# Local vector files and preparation. Only used for local testing and development
+**preparation.json
+**.fvecs
+**.ivecs
