@@ -111,19 +111,26 @@ done
 run() {  # name placement threads schedule nprobe run_id count verify [timing]
   local name=$1 pl=$2 t=$3 sched=$4 np=$5 rid=$6 cnt=$7 ver=$8 timing=${9:-1}
   local extra=(); [[ $timing == 1 ]] && extra=(--timing-output "$OUT/${rid}_timing.csv")
-  OMP_NUM_THREADS=$t timeout --signal=TERM --kill-after=30s 1800s "${MPI[@]}" \
+  OMP_NUM_THREADS=$t timeout --signal=TERM --kill-after=15s 300s "${MPI[@]}" \
     "$BIN/distributed_search_balanced" --index "$IDX" --shards "${SH[$pl]}" --ownership "${OWN[$pl]}" \
     --queries "$QRY" --query-format u8bin --manifest "$MAN" --split "$SPLIT" --count "$cnt" \
     --nprobe "$np" --k $TOPK --threads "$t" --schedule "$sched" --verify "$ver" --placement "$pl" \
     --run-id "$rid" --output "$OUT/${rid}.csv" "${extra[@]}"
 }
 
+try_run() {  # same args as run(); retries once, never kills the job
+  run "$@" && return 0
+  echo "WARN: $6 failed/hung, retrying once $(date +%T)"
+  run "$@" && return 0
+  echo "ERROR: $6 failed twice, skipped"; echo "$6" >> "$OUT/failed_runs.txt"
+}
+
 # ---- 3. correctness + warm-up per placement (not timed) ---------------------
 for pl in size_balanced random_balanced communication_aware; do
   [[ ${HAVE[$pl]} == 1 ]] || continue
   echo "--- verify + warm-up: $pl"
-  run check "$pl" "$THREADS" lpt "${NPROBES[-1]}" "check_${pl}" 50 1 0
-  run warm  "$pl" "$THREADS" lpt "${NPROBES[0]}"  "warm_${pl}"  "$COUNT" 0 0
+  try_run check "$pl" "$THREADS" lpt "${NPROBES[-1]}" "check_${pl}" 50 1 0
+  try_run warm  "$pl" "$THREADS" lpt "${NPROBES[0]}"  "warm_${pl}"  "$COUNT" 0 0
   rm -f "$OUT/warm_${pl}.csv"
 done
 
@@ -143,7 +150,7 @@ for REP in $(seq 1 "$REPS"); do
       [[ ${HAVE[$PL]} == 1 ]] || continue
       RID="abl_${NAME}_np${NP}_r${REP}"
       echo "--- $RID ($PL, threads=$T, $SCHED) $(date +%T)"
-      run "$NAME" "$PL" "$T" "$SCHED" "$NP" "$RID" "$COUNT" 0 1
+      try_run "$NAME" "$PL" "$T" "$SCHED" "$NP" "$RID" "$COUNT" 0 1
     done
   done
 done
